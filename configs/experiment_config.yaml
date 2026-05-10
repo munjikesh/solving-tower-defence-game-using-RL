@@ -1,0 +1,47 @@
+# Master experiment configuration
+# Usage: python scripts/run_experiments.py --config configs/experiment_config.yaml
+
+# Global settings
+device: cpu
+base_seed: 42
+num_seeds: 3          # runs per configuration
+
+# Phase 1: Reward Ablation
+reward_ablation:
+  algorithms: [ppo, dqn, a2c]
+  reward_schemes: [sparse, shaped]
+  difficulty: 1
+  timesteps: 200000
+  eval_episodes: 20
+
+# Phase 2: Algorithm Comparison
+algorithm_comparison:
+  algorithms: [ppo, dqn, a2c, mcts_ddqn]
+  reward_scheme: shaped    # best from Phase 1 (or override)
+  difficulty: 1
+  timesteps: 300000
+  mcts_episodes: 300           # for MCTS+DDQN
+  eval_episodes: 20
+
+# Phase 3: MCTS Ablation
+mcts_ablation:
+  simulation_counts: [0, 10, 25, 50, 100]
+  reward_scheme: shaped
+  difficulty: 1
+  episodes: 300
+  eval_episodes: 20
+
+# Reward function hyperparameters to test
+reward_params:
+  shaped:
+    alpha: [2.0, 3.0, 4.0]
+    beta: [6.0, 8.0, 10.0]
+    damage_reward: [0.02, 0.05, 0.08]
+    sun_reward: [0.1, 0.2, 0.3]
+    survival_step_reward: [0.005, 0.01, 0.02]
+
+# Statistical tests
+statistics:
+  significance_level: 0.05
+  correction: bonferroni       # or none
+  min_samples: 3

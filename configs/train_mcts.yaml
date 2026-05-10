@@ -1,0 +1,76 @@
+# MCTS + DDQN training configuration
+# Usage: python scripts/train_mcts.py --config configs/train_mcts.yaml
+
+# Environment
+difficulty: 3
+reward_scheme: shaped         # sparse, shaped
+
+# Reward shaping hyperparameters (forwarded to RewardConfig)
+reward_kwargs:
+  win_reward: 150.0            # balanced vs loss_penalty (Fix 3: was 1000)
+  loss_penalty: 120.0
+  alpha: 12.0                  # Increased (was 7) — direct kill signal, most correlated
+  lost_cost_weight: 0.10        # balanced
+  damage_reward: 0.08           # rewards the kill process step by step
+  sun_reward: 0.0               # REMOVED — farming sun has no kill correlation
+  sun_producer_bonus: 0.0
+  exempt_from_loss_penalty: [3, 5] # Wall-nut (3) and Cherry Bomb (5) are sacrifice plants
+  survival_step_reward: 0.0        # REMOVED — conflicting pressure with kill objective
+  survival_step_cap: 10000
+  wave_clear_bonus: 20.0           # correlated — clearing waves requires kills
+  row_placement_bonus: 10.0        # strong — offensive plant in zombie lane = future kills
+  same_row_duplicate_penalty: 0.0  # REMOVED — was punishing concentrated fire in heavy lanes
+  duplicate_penalty_exempt: [1, 5]
+  custom_lost_cost_multipliers: {1: 2.0}
+
+
+# Optional reward normalization (stabilizes optimization for noisy rewards)
+normalize_reward: false
+reward_clip_range: 5.0         # tightened for stable early training (Fix 3: was 10.0)
+reward_norm_momentum: 0.99
+
+# MCTS Parameters
+num_simulations: 100          # base tree search rollouts (multiplied per stage: ×1.0, ×1.5, ×2.0)
+c_puct: 1.0                  # PUCT exploration constant
+temperature: 1.0              # initial action selection temperature
+temperature_decay: 0.995      # temperature decay per episode
+
+# DDQN Parameters
+lr: 0.0001                    # learning rate (Adam)
+gamma: 0.99                   # discount factor
+batch_size: 512
+buffer_size: 100000           # replay buffer capacity
+target_update_freq: 1000      # steps between target net sync
+
+# Exploration (Boltzmann + UCB)
+boltzmann_tau_start: 2.0        # high τ = explore broadly
+boltzmann_tau_end: 0.1          # low τ = pick best actions
+boltzmann_tau_decay_steps: 50000      # legacy (kept for fallback)
+boltzmann_tau_decay_episodes: 140     # decay tau over ~70% of each stage (198 ep stages, reaches min ~ep140)
+boltzmann_tau_decay_type: exponential
+ucb_c: 0.5                      # UCB bonus for under-visited actions
+max_stage_episodes: 150         # hard cap: force stage advance after N eps (Fix 4)
+
+# Network Architecture
+hidden_dim: 512               # hidden layer width
+num_res_blocks: 8             # residual blocks in policy-value net
+q_arch: factored              # "factored" (recommended) or "dueling"
+
+# Training
+num_episodes: 600
+max_steps_per_episode: 25000
+mcts_policy_weight: 1.0       # weight for policy distillation loss
+gradient_steps_per_episode: 32 # optimizer updates after each episode (higher => more GPU use)
+live_log_interval: 50          # print progress every N in-episode steps
+use_amp: true                  # mixed precision on CUDA for faster training
+
+# Evaluation
+eval_freq: 50                # evaluate every N episodes
+eval_episodes: 5
+checkpoint_freq: 25           # save periodic checkpoint every N episodes
+
+# Checkpointing
+checkpoint_dir: ../latest_run_output/checkpoints
+log_dir: ../latest_run_output/logs
+seed: 42
+device: cuda                  # cpu or cuda
