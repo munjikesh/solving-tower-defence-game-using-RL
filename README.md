@@ -1,6 +1,6 @@
-# PvZ RL - Plants vs Zombies Reinforcement Learning
+# Solving Tower Defense Game using RL
 
-A reinforcement learning framework for training intelligent agents to play Plants vs Zombies using both a custom Pygame simulator and real-time Steam gameplay capture.
+A reinforcement learning framework for training intelligent agents to play tower defense games using both custom simulators and real-time gameplay capture.
 
 ## 🎮 Features
 

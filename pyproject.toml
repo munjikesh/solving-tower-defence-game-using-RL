@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pvz-rl"
+name = "tower-defense-rl"
 version = "0.1.0"
-description = "Reinforcement learning for Plants vs Zombies (Pygame simulator + Steam OG)"
+description = "Reinforcement learning for tower defense games (custom simulator + real-time gameplay)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
